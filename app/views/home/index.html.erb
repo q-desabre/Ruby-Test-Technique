@@ -1,0 +1,101 @@
+<% content_for :title, "Test Technique Ruby on Rails" %>
+
+<div class="flex justify-between items-center mb-8">
+  <div>
+    <h1 class="text-4xl font-bold text-white mb-2">Test Technique Ruby on Rails</h1>
+    <p class="text-xl text-gray-300">Tournament Management System</p>
+  </div>
+  
+  <div class="flex space-x-4">
+    <%= link_to "Teams", teams_path, class: btn_primary_classes %>
+    <%= link_to "Players", players_path, class: btn_success_classes %>
+    <%= link_to "Populate", populate_path, class: btn_orange_classes %>
+  </div>
+</div>
+
+
+
+<% if flash[:notice] %>
+  <div class="mb-6 bg-green-800 border border-green-600 text-green-100 px-4 py-3 rounded">
+    <%= flash[:notice] %>
+  </div>
+<% end %>
+
+<% if flash[:alert] %>
+  <div class="mb-6 bg-red-800 border border-red-600 text-red-100 px-4 py-3 rounded">
+    <%= flash[:alert] %>
+  </div>
+<% end %>
+
+
+
+<div class="bg-gray-800 rounded-lg shadow-xl p-8 border border-gray-700 max-w-4xl mx-auto">
+    <h2 class="text-2xl font-bold text-white mb-4">Tournament System</h2>
+    <p class="text-gray-300 mb-6">Start a tournament with 8 teams.</p>
+    
+    <div class="space-y-4">
+      <%= button_to "Pick Teams", tournament_get_teams_path, method: :post, class: "#{btn_primary_classes} w-full" %>
+      <%= button_to "Start Tournament", tournament_start_path, method: :post, 
+          class: "w-full #{session[:tournament_teams].present? ? btn_success_classes : 'bg-gray-500 text-gray-300 cursor-not-allowed'}", 
+          disabled: !session[:tournament_teams].present? %>
+      <% if session[:tournament_completed] %>
+        <%= button_to "New Tournament", tournament_reset_path, method: :post, class: "#{btn_secondary_classes} w-full" %>
+      <% end %>
+    </div>
+    
+    <% if session[:tournament_teams].present? %>
+      <div class="mt-6 bg-gray-700 rounded-lg p-4">
+        <h3 class="text-lg font-semibold text-white mb-3">Selected Teams</h3>
+        <div class="grid grid-cols-2 gap-2">
+          <% Team.where(id: session[:tournament_teams]).each do |team| %>
+            <div class="bg-gray-600 rounded px-3 py-2 text-white text-sm text-center">
+              <%= team.name %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+    
+
+    <% if @tournament_results.present? && @standings.present? %>
+      <div class="mt-6 bg-gray-700 rounded-lg p-4">
+        <div class="text-center mb-4 p-3 bg-gradient-to-r from-yellow-600 to-yellow-500 rounded">
+          <h3 class="text-xl font-bold text-white">CHAMPION: <%= @standings.first[:team].name %></h3>
+        </div>
+        
+        <h4 class="text-lg font-semibold text-white mb-3">Results</h4>
+        <div class="overflow-x-auto">
+          <table class="w-full text-white text-sm">
+            <thead>
+              <tr class="border-b border-gray-600">
+                <th class="text-left py-2">Position</th>
+                <th class="text-left py-2">Team</th>
+                <th class="text-center py-2">Pts</th>
+                <th class="text-center py-2">W</th>
+                <th class="text-center py-2">D</th>
+                <th class="text-center py-2">L</th>
+                <th class="text-center py-2">K</th>
+                <th class="text-center py-2">D</th>
+                <th class="text-center py-2">KD</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @standings.each_with_index do |standing, index| %>
+                <tr class="border-b border-gray-600 <%= 'bg-yellow-600' if index == 0 %>">
+                  <td class="py-2 font-bold"><%= index + 1 %></td>
+                  <td class="py-2"><%= standing[:team].name %></td>
+                  <td class="py-2 text-center font-bold"><%= standing[:points] %></td>
+                  <td class="py-2 text-center"><%= standing[:wins] %></td>
+                  <td class="py-2 text-center"><%= standing[:draws] %></td>
+                  <td class="py-2 text-center"><%= standing[:losses] %></td>
+                  <td class="py-2 text-center"><%= standing[:kills] %></td>
+                  <td class="py-2 text-center"><%= standing[:deaths] %></td>
+                  <td class="py-2 text-center"><%= standing[:kills] - standing[:deaths] %></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    <% end %>
+  </div>

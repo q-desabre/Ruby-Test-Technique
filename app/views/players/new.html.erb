@@ -1,0 +1,14 @@
+<% content_for :title, "New Player" %>
+
+<div class="mb-6">
+  <div class="flex justify-between items-center">
+    <h1 class="text-3xl font-bold text-white">New Player</h1>
+    <%= link_to "Back to Players", players_path, class: btn_secondary_classes %>
+  </div>
+</div>
+
+<div class="max-w-2xl">
+  <div class="bg-gray-800 rounded-lg shadow-xl border border-gray-700 p-6">
+    <%= render "form", player: @player %>
+  </div>
+</div>

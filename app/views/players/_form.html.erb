@@ -1,0 +1,31 @@
+<%= form_with(model: player) do |form| %>
+  <% if player.errors.any? %>
+    <div class="bg-red-900 border border-red-700 text-red-100 px-4 py-3 rounded mb-4">
+      <h2 class="font-bold text-lg mb-2"><%= pluralize(player.errors.count, "error") %> prohibited this player from being saved:</h2>
+      <ul class="list-disc list-inside">
+        <% player.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="mb-4">
+    <%= form.label :name, class: "block text-white font-medium mb-2" %>
+    <%= form.text_field :name, class: input_field_classes %>
+  </div>
+
+  <div class="mb-4">
+    <%= form.label :role, class: "block text-white font-medium mb-2" %>
+    <%= form.select :role, Player.roles.keys.map { |role| [role.titleize, role] }, { include_blank: "Select a role" }, { class: input_field_classes } %>
+  </div>
+
+  <div class="mb-6">
+    <%= form.label :team_id, "Team", class: "block text-white font-medium mb-2" %>
+    <%= form.collection_select :team_id, Team.all, :id, :name, { include_blank: "Select a team (optional)" }, { class: input_field_classes } %>
+  </div>
+
+  <div class="flex justify-end">
+    <%= form.submit class: btn_primary_classes %>
+  </div>
+<% end %>
